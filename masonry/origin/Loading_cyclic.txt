@@ -1,0 +1,47 @@
+# loading_cyclic.tcl
+
+puts "\nstage 2"
+
+set factorValue $k_spring
+set maxTime [lmax $timePoints]
+
+timeSeries Series 2 -time $timePoints -values $valuePoints -factor $factorValue
+
+pattern Plain 2 2 {
+	foreach nd $topNodes {
+		load $nd 1.0 0.0 0.0
+	}
+}
+
+test NormDispIncr 1.0e-2 5 1
+algorithm Newton
+integrator LoadControl 1
+analysis Static
+
+set totalSteps [expr int($maxTime)]
+
+puts "start stage 2"
+
+for {set step 1} {$steo <= $totalSteps} {incr step} {
+	set ok [trySolve]
+	if {$ok != 0} {
+		puts "analyze terminated in %step step"
+		break
+	}
+	
+	set currentTime [getTime]
+	set currentDisp [nodeDisp $refNode 1]
+	set sumRx       [calcBaseShearX $bottomNodes]
+	
+	if {$step % $outputInterval == 0 || $step == 1 || $step == $totalSteps} {
+		set fout [open $baseShearFileName a]
+		puts $fout "currentTime $sumRx $currentDisp"
+		close $fout
+	}
+	
+	if {$step % $printInterval == 0} {
+		puts "$step/$totalSteps disp=[format "%.4f" $currentDisp]mm Vbase=[format "%.0f" $sumRx] N"
+	}
+}
+
+puts "lateral stage succeeded"

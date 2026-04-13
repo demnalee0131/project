@@ -1,0 +1,41 @@
+#boundary.tcl
+
+# 底部固定
+set bottomNodes {}
+for {set i 0} {$i <= $ndivX} {incr i} {
+	for {set k 0} {$k <= $ndivZ} {incr k} {
+		set nd $nodeid($i, 0, $k)
+		fix $nd 1 1 1
+		lappend bottomNodes $nd
+	}
+}
+
+# 识别顶部节点
+set topNodes {}
+for {set i 0} {$i <= $ndivX} {incr i} {
+	for {set k 0} {$k <= $ndivZ} {incr k} {
+		lappend topNodes $nodeid($i, $ndivY, $k)
+	}
+}
+
+if {[llength $topNodes == 0]} {
+	puts "error, no top nodes have been found"
+	exit
+}
+
+# reference node
+set refNode $nodeid([expr int($ndivX / 2)], $ndivY, [expr int($ndivZ / 2)])
+
+# zerolength
+set springNodeBase [expr $totalNodes + 1000]
+set springEleBase [expr $eleID + 1000]
+set springCount 0
+
+foreach nd $topNodes {
+	incr springCount
+	set virtualNode [expr $springNodes + $springCount]
+	set coord $nodeCoords($nd)
+	node $virtualNode [lindex $coord 0] [lindex $coord 1] [lindex $coord 2]
+	fix $virtualNode 1 1 1
+	element zerolength [expr $soringEleBase + $springCount] $nd $virtualNode -mat 100 -dir 1
+}

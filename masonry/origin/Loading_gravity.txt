@@ -1,0 +1,27 @@
+# loading_gravity.tcl
+
+puts "\nstage 1: imposing gravity load"
+
+set nodeLoad [expr $totalGravLoad / [llength $topNodes]]
+
+pattern Plain 1 Linear {
+	foreach nd $topNodes {
+		load $nd 0.0 $nodeLoad 0.0
+	}
+}
+
+constraints Transformation
+number RCM
+system BandGeneral
+test NormDispIncr 1.0e-4 100 1
+algotithm Newton
+integrator LoadControl 0.1
+analysis Static
+
+analyze 10
+
+loadConst -time 0.0
+
+set initialDisp [nodeDisp $refNode 1]
+puts "gravity loading succeed and locked"
+puts "initial lateral disp: [format "%.6f" $initialDisp] mm"

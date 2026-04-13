@@ -1,0 +1,9 @@
+# materials.tcl
+
+# matTag = 1 : concrete02
+uniaxialMaterial Concrete02 1 $fpc_brick $epsc0_brick $fpcu_brick $epsU_brick $ lambda_mat $ft_brick $Ets_brick
+
+# matTag = 100 : spring
+uniaxialMaterial Elastic 100 $k_spring
+
+puts "material defining succeed"

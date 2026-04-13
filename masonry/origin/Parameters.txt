@@ -1,0 +1,43 @@
+# parameters.tcl
+
+# geometry parameters
+set wallLength 2300.0
+set wallHeight 2400.0
+set thickness 200.0
+
+set dx 100.0
+set dy 100.0
+set dz 100.0
+set area [expr $dx * $dx]
+
+set ndivX [expr int($wallLength / $dx)]
+set ndivY [expr int($wallHeight / $dy)]
+set ndivZ [expr int($thickness / $dz)]
+set totalNodes [expr ($ndivX + 1) * ($ndivY + 1) * ($ndivxZ + 1)]
+
+# material parameters
+set det 1
+set aph 5
+set fpc_brick [expr -0.7 * $det]
+set epsc0_brick -0.0010
+set fpcu_brick [expr 0.30 * $fpc_brick]
+set epsU_brick -0.0030
+set lambda 0.8
+set ft_brick [expr -2 * $fpc_brick / $aph]
+set Ets_brick 1
+
+# PD horizon
+set horizon [expr (1.8 * $dx)]
+
+# spring parameter
+set k_spring 1.0e8
+
+# loading parameters
+set totalGravLoad -200.0e3
+
+set timePoints {0 50 150 200}
+set valuePoints {0 5 -5 0}
+
+# analysis control
+set outputInterval 1
+set printInterval 10

@@ -1,0 +1,7 @@
+# recorders.tcl
+
+set baseShearFileName "3d.txt"
+
+set fout [open $baseShearFileName w]
+puts $fout "Time BaseShearX(N) DispX(mm)"
+close $fout
